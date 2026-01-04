@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBU BizDev Navigator v1.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .tab-active {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .tab-inactive {
+            background-color: #e5e7eb;
+            color: #374151;
+        }
+        .multiselect-item {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .multiselect-item:hover {
+            background-color: #f3f4f6;
+        }
+        .selected {
+            background-color: #dbeafe;
+            border-left: 4px solid #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-600 to-blue-800 text-white p-6 rounded-lg shadow-lg mb-8">
+            <h1 class="text-3xl font-bold">SBU BizDev Navigator v1.0</h1>
+            <p class="text-blue-100 mt-2">Smart Solution Generator untuk Tim Sales & BizDev</p>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- PANEL INPUT (Kiri) -->
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-3">📋 Data Klien</h2>
+
+                <!-- Jenis Usaha -->
+                <div class="mb-5">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Jenis Usaha</label>
+                    <select id="jenisUsaha" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="PMDN">PMDN (Lokal)</option>
+                        <option value="PMA">PMA (Asing)</option>
+                        <option value="BUJKA">BUJKA</option>
+                    </select>
+                </div>
+
+                <!-- Kualifikasi -->
+                <div class="mb-5">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Kualifikasi</label>
+                    <select id="kualifikasi" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="KECIL">Kecil</option>
+                        <option value="MENENGAH">Menengah</option>
+                        <option value="BESAR">Besar</option>
+                    </select>
+                    <p id="kualifikasiWarning" class="text-xs text-red-600 mt-1 hidden">⚠️ PMA wajib Kualifikasi BESAR</p>
+                </div>
+
+                <!-- Status -->
+                <div class="mb-5">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Status Permohonan</label>
+                    <select id="status" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="BARU">Baru</option>
+                        <option value="PERPANJANGAN">Perpanjangan</option>
+                        <option value="UPGRADE">Upgrade</option>
+                    </select>
+                </div>
+
+                <!-- Sub-Bidang Selector -->
+                <div class="mb-5">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Sub-Bidang (Pilih 1 atau lebih)</label>
+                    <input type="text" id="searchSubBidang" placeholder="🔍 Cari sub-bidang..." class="w-full p-3 border border-gray-300 rounded-lg mb-3 focus:ring-2 focus:ring-blue-500">
+                    <div id="subBidangList" class="border border-gray-300 rounded-lg max-h-64 overflow-y-auto p-2">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">✓ <span id="selectedCount">0</span> sub-bidang terpilih</p>
+                </div>
+
+                <!-- Gap Analysis Checklist -->
+                <div class="mb-6 bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                    <h3 class="font-semibold text-gray-800 mb-3">🔍 Gap Analysis - Kondisi Klien</h3>
+                    <div class="space-y-2">
+                        <label class="flex items-center cursor-pointer">
+                            <input type="checkbox" id="hasAudit" class="w-5 h-5 text-blue-600 rounded focus:ring-2">
+                            <span class="ml-3 text-sm text-gray-700">Sudah punya Laporan Keuangan Audit KAP?</span>
+                        </label>
+                        <label class="flex items-center cursor-pointer">
+                            <input type="checkbox" id="hasSKK" class="w-5 h-5 text-blue-600 rounded focus:ring-2">
+                            <span class="ml-3 text-sm text-gray-700">Sudah punya SKK/Tenaga Ahli?</span>
+                        </label>
+                        <label class="flex items-center cursor-pointer">
+                            <input type="checkbox" id="hasAlat" class="w-5 h-5 text-blue-600 rounded focus:ring-2">
+                            <span class="ml-3 text-sm text-gray-700">Sudah punya Alat (SIMPK)?</span>
+                        </label>
+                        <label class="flex items-center cursor-pointer">
+                            <input type="checkbox" id="hasISO" class="w-5 h-5 text-blue-600 rounded focus:ring-2">
+                            <span class="ml-3 text-sm text-gray-700">Sudah ISO 37001?</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Generate Button -->
+                <button id="generateBtn" class="w-full bg-gradient-to-r from-green-500 to-green-600 text-white font-bold py-4 rounded-lg shadow-lg hover:from-green-600 hover:to-green-700 transition-all transform hover:scale-105">
+                    🚀 GENERATE SOLUSI & PROPOSAL
+                </button>
+            </div>
+
+            <!-- PANEL OUTPUT (Kanan) -->
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-3">💼 Output Generator</h2>
+
+                <!-- Tabs -->
+                <div class="flex space-x-2 mb-6 border-b">
+                    <button id="tabWA" class="tab-active px-4 py-2 rounded-t-lg font-semibold transition-all" onclick="switchTab('wa')">
+                        📱 WhatsApp
+                    </button>
+                    <button id="tabInternal" class="tab-inactive px-4 py-2 rounded-t-lg font-semibold transition-all" onclick="switchTab('internal')">
+                        🔧 Internal
+                    </button>
+                    <button id="tabProposal" class="tab-inactive px-4 py-2 rounded-t-lg font-semibold transition-all" onclick="switchTab('proposal')">
+                        📄 Proposal
+                    </button>
+                </div>
+
+                <!-- Tab Content -->
+                <div id="contentWA" class="tab-content">
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+                        <h3 class="font-semibold text-green-800 mb-2">✅ Script Siap Kirim ke Klien</h3>
+                    </div>
+                    <div id="waOutput" class="bg-gray-50 p-4 rounded-lg border border-gray-200 min-h-[400px] whitespace-pre-wrap font-mono text-sm"></div>
+                    <button onclick="copyToClipboard('waOutput')" class="mt-4 w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 transition-all">
+                        📋 Copy ke Clipboard
+                    </button>
+                </div>
+
+                <div id="contentInternal" class="tab-content hidden">
+                    <div class="bg-purple-50 border border-purple-200 rounded-lg p-4 mb-4">
+                        <h3 class="font-semibold text-purple-800 mb-2">🔐 For Internal Team Only</h3>
+                    </div>
+                    <div id="internalOutput" class="bg-gray-50 p-4 rounded-lg border border-gray-200 min-h-[400px] whitespace-pre-wrap font-mono text-sm"></div>
+                    <button onclick="copyToClipboard('internalOutput')" class="mt-4 w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 transition-all">
+                        📋 Copy ke Clipboard
+                    </button>
+                </div>
+
+                <div id="contentProposal" class="tab-content hidden">
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                        <h3 class="font-semibold text-blue-800 mb-2">📝 Formal Draft - Siap Export</h3>
+                    </div>
+                    <div id="proposalOutput" class="bg-gray-50 p-4 rounded-lg border border-gray-200 min-h-[400px] whitespace-pre-wrap font-mono text-sm"></div>
+                    <button onclick="copyToClipboard('proposalOutput')" class="mt-4 w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 transition-all">
+                        📋 Copy ke Clipboard
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // DATABASE & MASTERLIST
+        // ============================================
+
+        const PRICING_DATA = {
+            KECIL_PMDN: {
+                paket1Tahun: 15000000,
+                paket3Tahun: 35000000,
+                margin1Tahun: 0.40,
+                margin3Tahun: 0.74
+            },
+            MENENGAH_PMDN: {
+                paket1Tahun: 20000000,
+                paket3Tahun: 40000000,
+                auditAddOn: 10000000
+            },
+            BESAR_PMDN: {
+                basePrice: 213900000
+            },
+            PMA: {
+                basePrice: 300000000,
+                minModal: 25000000
+            }
+        };
+
+        const SUB_BIDANG_MASTERLIST = [
+            { code: 'BG001', name: 'Bangunan Gedung - Konstruksi Umum', rumpun: 'BG', jabatan: 'Ahli Teknik Bangunan Gedung' },
+            { code: 'BG002', name: 'Bangunan Gedung - Sanitasi', rumpun: 'BG', jabatan: 'Ahli Teknik Bangunan Gedung' },
+            { code: 'BG003', name: 'Bangunan Gedung - Konservasi Energi', rumpun: 'BG', jabatan: 'Ahli Teknik Bangunan Gedung' },
+            { code: 'BG004', name: 'Bangunan Gedung - Tata Ruang Luar', rumpun: 'BG', jabatan: 'Ahli Arsitektur Lansekap' },
+            { code: 'BS001', name: 'Jalan - Konstruksi Jalan', rumpun: 'BS', jabatan: 'Ahli Teknik Jalan' },
+            { code: 'BS002', name: 'Jalan - Perkerasan Jalan', rumpun: 'BS', jabatan: 'Ahli Teknik Jalan' },
+            { code: 'BS003', name: 'Jembatan - Konstruksi Jembatan', rumpun: 'BS', jabatan: 'Ahli Teknik Jembatan' },
+            { code: 'BS004', name: 'Terowongan', rumpun: 'BS', jabatan: 'Ahli Teknik Terowongan' },
+            { code: 'MK001', name: 'Mekanikal - Tata Udara', rumpun: 'MK', jabatan: 'Ahli Teknik Mekanikal' },
+            { code: 'MK002', name: 'Mekanikal - Transportasi Vertikal', rumpun: 'MK', jabatan: 'Ahli Teknik Mekanikal' },
+            { code: 'MK003', name: 'Mekanikal - Plambing', rumpun: 'MK', jabatan: 'Ahli Teknik Mekanikal' },
+            { code: 'EL001', name: 'Instalasi Listrik - Tegangan Rendah', rumpun: 'EL', jabatan: 'Ahli Teknik Instalasi Listrik' },
+            { code: 'EL002', name: 'Instalasi Listrik - Tegangan Menengah', rumpun: 'EL', jabatan: 'Ahli Teknik Instalasi Listrik' },
+            { code: 'SI001', name: 'Sipil - Konstruksi Air', rumpun: 'SI', jabatan: 'Ahli Teknik Sipil' },
+            { code: 'SI002', name: 'Sipil - Drainase', rumpun: 'SI', jabatan: 'Ahli Teknik Sipil' },
+            { code: 'AR001', name: 'Arsitektur - Desain Bangunan', rumpun: 'AR', jabatan: 'Ahli Arsitektur' },
+            { code: 'AR002', name: 'Arsitektur - Interior', rumpun: 'AR', jabatan: 'Ahli Arsitektur' }
+        ];
+
+        const SKK_FEE_PER_RUMPUN = 5000000; // Contoh fee per rumpun
+        const SBU_FEE_PER_SUBBIDANG = 3000000; // Contoh fee per sub-bidang
+
+        // ============================================
+        // STATE MANAGEMENT
+        // ============================================
+
+        let selectedSubBidang = [];
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+
+        function init() {
+            renderSubBidangList();
+            setupEventListeners();
+        }
+
+        function renderSubBidangList(filter = '') {
+            const container = document.getElementById('subBidangList');
+            const filtered = SUB_BIDANG_MASTERLIST.filter(item =>
+                item.code.toLowerCase().includes(filter.toLowerCase()) ||
+                item.name.toLowerCase().includes(filter.toLowerCase())
+            );
+
+            container.innerHTML = filtered.map(item => `
+                <div class="multiselect-item p-3 rounded mb-1 border ${selectedSubBidang.includes(item.code) ? 'selected' : 'border-transparent'}"
+                     onclick="toggleSubBidang('${item.code}')">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <span class="font-semibold text-blue-600">${item.code}</span>
+                            <span class="text-sm text-gray-700 ml-2">${item.name}</span>
+                        </div>
+                        ${selectedSubBidang.includes(item.code) ? '<span class="text-green-600 font-bold">✓</span>' : ''}
+                    </div>
+                    <div class="text-xs text-gray-500 mt-1">Rumpun: ${item.rumpun} | Jabatan: ${item.jabatan}</div>
+                </div>
+            `).join('');
+        }
+
+        function toggleSubBidang(code) {
+            if (selectedSubBidang.includes(code)) {
+                selectedSubBidang = selectedSubBidang.filter(c => c !== code);
+            } else {
+                selectedSubBidang.push(code);
+            }
+            document.getElementById('selectedCount').textContent = selectedSubBidang.length;
+            renderSubBidangList(document.getElementById('searchSubBidang').value);
+        }
+
+        function setupEventListeners() {
+            // Search filter
+            document.getElementById('searchSubBidang').addEventListener('input', (e) => {
+                renderSubBidangList(e.target.value);
+            });
+
+            // Jenis Usaha change
+            document.getElementById('jenisUsaha').addEventListener('change', handleJenisUsahaChange);
+
+            // Generate button
+            document.getElementById('generateBtn').addEventListener('click', generateOutput);
+        }
+
+        function handleJenisUsahaChange() {
+            const jenisUsaha = document.getElementById('jenisUsaha').value;
+            const kualifikasiSelect = document.getElementById('kualifikasi');
+            const warning = document.getElementById('kualifikasiWarning');
+
+            if (jenisUsaha === 'PMA') {
+                kualifikasiSelect.value = 'BESAR';
+                kualifikasiSelect.disabled = true;
+                warning.classList.remove('hidden');
+            } else {
+                kualifikasiSelect.disabled = false;
+                warning.classList.add('hidden');
+            }
+        }
+
+        // ============================================
+        // TAB SWITCHING
+        // ============================================
+
+        function switchTab(tab) {
+            // Hide all content
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+
+            // Remove active class from all tabs
+            document.querySelectorAll('[id^="tab"]').forEach(el => {
+                el.classList.remove('tab-active');
+                el.classList.add('tab-inactive');
+            });
+
+            // Show selected content and activate tab
+            if (tab === 'wa') {
+                document.getElementById('contentWA').classList.remove('hidden');
+                document.getElementById('tabWA').classList.add('tab-active');
+                document.getElementById('tabWA').classList.remove('tab-inactive');
+            } else if (tab === 'internal') {
+                document.getElementById('contentInternal').classList.remove('hidden');
+                document.getElementById('tabInternal').classList.add('tab-active');
+                document.getElementById('tabInternal').classList.remove('tab-inactive');
+            } else if (tab === 'proposal') {
+                document.getElementById('contentProposal').classList.remove('hidden');
+                document.getElementById('tabProposal').classList.add('tab-active');
+                document.getElementById('tabProposal').classList.remove('tab-inactive');
+            }
+        }
+
+        // ============================================
+        // BUSINESS LOGIC & CALCULATION
+        // ============================================
+
+        function calculatePricing() {
+            const jenisUsaha = document.getElementById('jenisUsaha').value;
+            const kualifikasi = document.getElementById('kualifikasi').value;
+            const hasAudit = document.getElementById('hasAudit').checked;
+            const hasSKK = document.getElementById('hasSKK').checked;
+
+            let pricing = {
+                paket1Tahun: 0,
+                paket3Tahun: 0,
+                auditFee: 0,
+                skkFee: 0,
+                sbuFee: 0,
+                total1Tahun: 0,
+                total3Tahun: 0,
+                savings: 0,
+                margin1Tahun: 0,
+                margin3Tahun: 0
+            };
+
+            // Base pricing by kualifikasi
+            if (jenisUsaha === 'PMA') {
+                pricing.paket1Tahun = PRICING_DATA.PMA.basePrice;
+                pricing.paket3Tahun = PRICING_DATA.PMA.basePrice;
+            } else if (kualifikasi === 'KECIL') {
+                pricing.paket1Tahun = PRICING_DATA.KECIL_PMDN.paket1Tahun;
+                pricing.paket3Tahun = PRICING_DATA.KECIL_PMDN.paket3Tahun;
+                pricing.margin1Tahun = PRICING_DATA.KECIL_PMDN.margin1Tahun;
+                pricing.margin3Tahun = PRICING_DATA.KECIL_PMDN.margin3Tahun;
+            } else if (kualifikasi === 'MENENGAH') {
+                pricing.paket1Tahun = PRICING_DATA.MENENGAH_PMDN.paket1Tahun;
+                pricing.paket3Tahun = PRICING_DATA.MENENGAH_PMDN.paket3Tahun;
+            } else if (kualifikasi === 'BESAR') {
+                pricing.paket1Tahun = PRICING_DATA.BESAR_PMDN.basePrice;
+                pricing.paket3Tahun = PRICING_DATA.BESAR_PMDN.basePrice;
+            }
+
+            // Audit add-on for MENENGAH/BESAR
+            if ((kualifikasi === 'MENENGAH' || kualifikasi === 'BESAR') && !hasAudit && jenisUsaha !== 'PMA') {
+                pricing.auditFee = PRICING_DATA.MENENGAH_PMDN.auditAddOn;
+            }
+
+            // SKK Fee calculation with rumpun optimization
+            if (!hasSKK && selectedSubBidang.length > 0) {
+                const rumpunSet = new Set();
+                selectedSubBidang.forEach(code => {
+                    const item = SUB_BIDANG_MASTERLIST.find(s => s.code === code);
+                    if (item) {
+                        rumpunSet.add(item.rumpun);
+                    }
+                });
+                pricing.skkFee = rumpunSet.size * SKK_FEE_PER_RUMPUN;
+            }
+
+            // SBU Fee per sub-bidang
+            pricing.sbuFee = selectedSubBidang.length * SBU_FEE_PER_SUBBIDANG;
+
+            // Total calculation
+            pricing.total1Tahun = pricing.paket1Tahun + pricing.auditFee + pricing.skkFee + pricing.sbuFee;
+            pricing.total3Tahun = pricing.paket3Tahun + pricing.auditFee + pricing.skkFee + pricing.sbuFee;
+            pricing.savings = pricing.total1Tahun * 3 - pricing.total3Tahun;
+
+            return pricing;
+        }
+
+        function detectRumpunOptimization() {
+            const rumpunMap = {};
+            selectedSubBidang.forEach(code => {
+                const item = SUB_BIDANG_MASTERLIST.find(s => s.code === code);
+                if (item) {
+                    if (!rumpunMap[item.rumpun]) {
+                        rumpunMap[item.rumpun] = [];
+                    }
+                    rumpunMap[item.rumpun].push(item);
+                }
+            });
+
+            const optimizations = [];
+            for (const [rumpun, items] of Object.entries(rumpunMap)) {
+                if (items.length > 1) {
+                    // Check if same jabatan
+                    const jabatanSet = new Set(items.map(i => i.jabatan));
+                    if (jabatanSet.size === 1) {
+                        optimizations.push({
+                            rumpun,
+                            count: items.length,
+                            jabatan: items[0].jabatan,
+                            saving: `Hemat SKK Fee: ${(items.length - 1)} x ${formatRupiah(SKK_FEE_PER_RUMPUN)}`
+                        });
+                    }
+                }
+            }
+
+            return optimizations;
+        }
+
+        function analyzeGaps() {
+            const gaps = [];
+            const kualifikasi = document.getElementById('kualifikasi').value;
+
+            if (!document.getElementById('hasAudit').checked && (kualifikasi === 'MENENGAH' || kualifikasi === 'BESAR')) {
+                gaps.push('⚠️ BUTUH AUDIT - Wajib tambah Rp 10.000.000 (Solusi Asosiasi)');
+            }
+            if (!document.getElementById('hasSKK').checked && selectedSubBidang.length > 0) {
+                gaps.push('⚠️ BUTUH SKK - Kami sediakan tenaga ahli');
+            }
+            if (!document.getElementById('hasAlat').checked) {
+                gaps.push('ℹ️ BUTUH ALAT - Include dalam paket');
+            }
+            if (!document.getElementById('hasISO').checked) {
+                gaps.push('ℹ️ BUTUH ISO 37001 - Opsional, bisa dibantu');
+            }
+
+            return gaps;
+        }
+
+        // ============================================
+        // OUTPUT GENERATORS
+        // ============================================
+
+        function generateWAScript(pricing, gaps, optimizations) {
+            const jenisUsaha = document.getElementById('jenisUsaha').value;
+            const kualifikasi = document.getElementById('kualifikasi').value;
+            const status = document.getElementById('status').value;
+
+            const subBidangNames = selectedSubBidang.map(code => {
+                const item = SUB_BIDANG_MASTERLIST.find(s => s.code === code);
+                return item ? `${item.code} - ${item.name}` : code;
+            }).join('\n   ');
+
+            let script = `Halo Pak/Bu! 👋
+
+Terima kasih sudah konsultasi dengan kami terkait pengurusan SBU ${kualifikasi} ${jenisUsaha}.
+
+Saya sudah review kebutuhan Bapak/Ibu untuk:
+${subBidangNames ? '   ' + subBidangNames : '   (Belum ada sub-bidang dipilih)'}
+
+📊 ANALISIS KONDISI:
+${gaps.length > 0 ? gaps.map(g => '   ' + g).join('\n') : '   ✅ Semua dokumen lengkap'}
+
+💡 SOLUSI KAMI:
+Kami siapkan paket ALL-IN yang handle semua kebutuhan Bapak/Ibu, dari mulai:
+✓ Pengurusan SBU ${kualifikasi} (${selectedSubBidang.length} sub-bidang)
+✓ Penyediaan SKK/Tenaga Ahli (jika diperlukan)
+✓ Audit KAP & Solusi Asosiasi (jika diperlukan)
+✓ Dokumen Alat & SIMPK
+✓ Timeline PASTI 6 minggu (terima SBU beres)
+
+💰 INVESTASI:
+`;
+
+            if (jenisUsaha === 'PMA') {
+                script += `Paket PMA (Kualifikasi Besar): ${formatRupiah(pricing.total1Tahun)}++
+   (Sudah termasuk handling kompleksitas dokumen asing)
+`;
+            } else {
+                script += `Opsi 1️⃣ - Paket 1 Tahun (Express): ${formatRupiah(pricing.total1Tahun)}
+Opsi 2️⃣ - Paket 3 Tahun (BEST VALUE): ${formatRupiah(pricing.total3Tahun)}
+   💎 HEMAT ${formatRupiah(pricing.savings)} dibanding perpanjangan 3x!
+`;
+            }
+
+            if (optimizations.length > 0) {
+                script += `\n🎯 BONUS OPTIMIZATION:\n`;
+                optimizations.forEach(opt => {
+                    script += `   Rumpun ${opt.rumpun}: ${opt.count} sub-bidang pakai 1 set SKK → ${opt.saving}\n`;
+                });
+            }
+
+            script += `
+🚀 NEXT STEP:
+Jika Bapak/Ibu setuju, kita langsung proses:
+1. Tanda tangan kontrak
+2. DP 50% (sisanya saat SBU keluar)
+3. Tim kami langsung eksekusi
+
+Mau lanjut paket mana, Pak/Bu? 😊
+
+Best regards,
+Tim ATRAHDIS Consulting`;
+
+            return script;
+        }
+
+        function generateInternalNotes(pricing, gaps, optimizations) {
+            const jenisUsaha = document.getElementById('jenisUsaha').value;
+            const kualifikasi = document.getElementById('kualifikasi').value;
+            const status = document.getElementById('status').value;
+
+            let leadScore = 'WARM';
+            if (gaps.length === 0) leadScore = 'HOT';
+            if (gaps.length > 2) leadScore = 'COLD';
+
+            const rumpunCount = new Set(selectedSubBidang.map(code => {
+                const item = SUB_BIDANG_MASTERLIST.find(s => s.code === code);
+                return item ? item.rumpun : '';
+            })).size;
+
+            let notes = `╔═══════════════════════════════════════════════╗
+║         INTERNAL ANALYSIS NOTES               ║
+╚═══════════════════════════════════════════════╝
+
+📊 LEAD QUALIFICATION:
+   Status: ${leadScore}
+   Jenis: ${jenisUsaha} - ${kualifikasi}
+   Permohonan: ${status}
+
+🎯 TECHNICAL DETAILS:
+   Sub-Bidang: ${selectedSubBidang.length} terpilih
+   Rumpun Unique: ${rumpunCount}
+   ${optimizations.length > 0 ? '✅ RUMPUN OPTIMIZATION DETECTED' : '⚠️ No optimization'}
+
+💰 PRICING BREAKDOWN:
+   Base Paket (1 Tahun): ${formatRupiah(pricing.paket1Tahun)}
+   Base Paket (3 Tahun): ${formatRupiah(pricing.paket3Tahun)}
+   Audit Add-On: ${formatRupiah(pricing.auditFee)}
+   SKK Fee (${rumpunCount} rumpun): ${formatRupiah(pricing.skkFee)}
+   SBU Fee (${selectedSubBidang.length} sub): ${formatRupiah(pricing.sbuFee)}
+   ─────────────────────────────
+   TOTAL 1 Tahun: ${formatRupiah(pricing.total1Tahun)}
+   TOTAL 3 Tahun: ${formatRupiah(pricing.total3Tahun)}
+
+📈 MARGIN ANALYSIS:
+`;
+
+            if (jenisUsaha !== 'PMA' && pricing.margin1Tahun > 0) {
+                const marginRp1 = pricing.total1Tahun * pricing.margin1Tahun;
+                const marginRp3 = pricing.total3Tahun * pricing.margin3Tahun;
+                notes += `   Margin 1 Tahun: ${(pricing.margin1Tahun * 100).toFixed(0)}% → ${formatRupiah(marginRp1)}
+   Margin 3 Tahun: ${(pricing.margin3Tahun * 100).toFixed(0)}% → ${formatRupiah(marginRp3)}
+   🎯 UPSELL TARGET: Dorong ke Paket 3 Tahun!
+`;
+            } else {
+                notes += `   Premium Tier - High Value Client
+`;
+            }
+
+            notes += `
+⚠️ GAP ANALYSIS:
+${gaps.length > 0 ? gaps.map(g => '   ' + g).join('\n') : '   ✅ No significant gaps'}
+
+🔧 RUMPUN OPTIMIZATION:
+`;
+
+            if (optimizations.length > 0) {
+                optimizations.forEach(opt => {
+                    notes += `   ✓ ${opt.rumpun}: ${opt.count} sub-bidang → ${opt.saving}\n`;
+                });
+            } else {
+                notes += `   - No optimization available
+`;
+            }
+
+            notes += `
+📝 ACTION ITEMS:
+   [ ] Follow up dalam 24 jam
+   [ ] Kirim proposal formal
+   [ ] Schedule call untuk closing
+   [ ] Prepare kontrak jika HOT lead
+
+═══════════════════════════════════════════════
+Generated: ${new Date().toLocaleString('id-ID')}
+`;
+
+            return notes;
+        }
+
+        function generateProposal(pricing) {
+            const jenisUsaha = document.getElementById('jenisUsaha').value;
+            const kualifikasi = document.getElementById('kualifikasi').value;
+            const status = document.getElementById('status').value;
+
+            const subBidangNames = selectedSubBidang.map(code => {
+                const item = SUB_BIDANG_MASTERLIST.find(s => s.code === code);
+                return item ? `   • ${item.code} - ${item.name}` : `   • ${code}`;
+            }).join('\n');
+
+            const proposal = `
+═══════════════════════════════════════════════════════════════
+              PROPOSAL PENGURUSAN SBU JASA KONSTRUKSI
+                    ATRAHDIS CONSULTING SERVICES
+═══════════════════════════════════════════════════════════════
+
+Kepada Yth.
+[NAMA KLIEN]
+[PERUSAHAAN]
+
+Di Tempat
+
+Dengan hormat,
+
+1. LATAR BELAKANG
+
+Sehubungan dengan kebutuhan perusahaan Bapak/Ibu untuk mendapatkan
+Sertifikat Badan Usaha (SBU) Jasa Konstruksi dengan kualifikasi ${kualifikasi}
+untuk ${selectedSubBidang.length} sub-bidang, kami ATRAHDIS Consulting Services
+dengan ini mengajukan proposal penawaran jasa konsultasi dan pengurusan
+dokumen SBU secara komprehensif.
+
+2. MENGAPA ATRAHDIS?
+
+✓ Track Record: 500+ SBU berhasil diproses (Success rate 98%)
+✓ Timeline Pasti: 6 minggu dari kontrak hingga terbit SBU
+✓ All-in Service: Termasuk Audit, SKK, Alat, dan pendampingan
+✓ Expert Team: Berpengalaman menangani kasus kompleks PMDN & PMA
+✓ Legal Guarantee: Kami bertanggung jawab penuh atas keabsahan dokumen
+
+3. LINGKUP PEKERJAAN
+
+Kami akan mengurus secara end-to-end:
+
+A. PERSIAPAN DOKUMEN:
+   • Kompilasi dokumen perusahaan
+   • Audit Laporan Keuangan oleh KAP (jika diperlukan)
+   • Pengurusan Asosiasi (GAPENSI/LPJK)
+   • Dokumen Kepemilikan Alat & SIMPK
+
+B. TENAGA KERJA KONSTRUKSI (SKK):
+   • Penyediaan Tenaga Ahli bersertifikat
+   • Pengurusan SKK sesuai rumpun keahlian
+   • Surat pernyataan kepegawaian
+
+C. SUB-BIDANG YANG DIURUS:
+${subBidangNames || '   (Akan disesuaikan dengan kebutuhan klien)'}
+
+D. PROSES PENGAJUAN:
+   • Upload & verifikasi dokumen di SIKI LPJK
+   • Koordinasi dengan asosiasi & LPJK
+   • Monitoring proses approval
+   • Pengambilan sertifikat fisik
+
+E. DELIVERABLES:
+   • Sertifikat SBU Kualifikasi ${kualifikasi} (masa berlaku ${jenisUsaha === 'PMA' || kualifikasi === 'BESAR' ? '3 tahun' : '1-3 tahun'})
+   • Laporan Keuangan Audit (jika applicable)
+   • Sertifikat SKK Tenaga Ahli
+   • Dokumen pendukung lengkap (softcopy & hardcopy)
+
+4. TIMELINE PELAKSANAAN
+
+Minggu 1-2   : Persiapan dokumen & audit
+Minggu 3-4   : Pengurusan SKK & asosiasi
+Minggu 5     : Upload & verifikasi SIKI
+Minggu 6     : Approval & penerbitan SBU
+
+Total: 6 MINGGU sejak kontrak ditandatangani.
+
+5. INVESTASI
+
+`;
+
+            if (jenisUsaha === 'PMA') {
+                proposal += `Paket Premium PMA (Kualifikasi Besar):
+${formatRupiah(pricing.total1Tahun)}++
+
+Keterangan:
+- Include handling kompleksitas dokumen asing
+- Koordinasi dengan BKPM & instansi terkait
+- Konsultasi ekuitas & modal disetor
+`;
+            } else {
+                proposal += `OPSI A - PAKET 1 TAHUN (Express Service):
+${formatRupiah(pricing.total1Tahun)}
+
+OPSI B - PAKET 3 TAHUN (BEST VALUE - REKOMENDASI):
+${formatRupiah(pricing.total3Tahun)}
+🎯 HEMAT ${formatRupiah(pricing.savings)} dibanding perpanjangan 3 kali!
+
+Rincian:
+- Biaya Base SBU         : ${formatRupiah(pricing.paket3Tahun > pricing.paket1Tahun ? pricing.paket3Tahun : pricing.paket1Tahun)}
+- Biaya Audit KAP        : ${formatRupiah(pricing.auditFee)}
+- Biaya SKK/Tenaga Ahli  : ${formatRupiah(pricing.skkFee)}
+- Biaya Administrasi SBU : ${formatRupiah(pricing.sbuFee)}
+`;
+            }
+
+            proposal += `
+Termasuk:
+✓ Semua biaya pengurusan dokumen
+✓ Biaya asosiasi & LPJK
+✓ Konsultasi unlimited selama proses
+✓ Revisi dokumen (jika ada koreksi dari LPJK)
+
+Tidak termasuk:
+✗ Biaya notaris akta perubahan (jika ada)
+✗ Pajak perusahaan yang tertunggak
+
+6. TERM & CONDITIONS
+
+• Pembayaran: DP 50% saat kontrak, pelunasan saat SBU terbit
+• Garansi: Jika gagal terbit (bukan karena force majeure), uang kembali 100%
+• Masa berlaku penawaran: 14 hari sejak proposal diterima
+
+7. PENUTUP
+
+Demikian proposal ini kami sampaikan. Kami siap memberikan penjelasan
+lebih detail dan menjawab pertanyaan Bapak/Ibu.
+
+Untuk konfirmasi atau diskusi lebih lanjut, silakan hubungi:
+
+📱 WhatsApp: [NOMOR BISDEV]
+📧 Email: [EMAIL BISDEV]
+🏢 Office: [ALAMAT KANTOR]
+
+Kami berharap dapat bekerja sama dengan perusahaan Bapak/Ibu.
+
+Hormat kami,
+
+ATRAHDIS CONSULTING SERVICES
+
+[NAMA BISDEV]
+Business Development Manager
+
+═══════════════════════════════════════════════════════════════
+Generated on: ${new Date().toLocaleDateString('id-ID', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+})}
+═══════════════════════════════════════════════════════════════
+`;
+
+            return proposal;
+        }
+
+        // ============================================
+        // MAIN GENERATE FUNCTION
+        // ============================================
+
+        function generateOutput() {
+            if (selectedSubBidang.length === 0) {
+                alert('⚠️ Pilih minimal 1 sub-bidang terlebih dahulu!');
+                return;
+            }
+
+            // Calculate pricing
+            const pricing = calculatePricing();
+
+            // Analyze gaps
+            const gaps = analyzeGaps();
+
+            // Detect optimization
+            const optimizations = detectRumpunOptimization();
+
+            // Generate outputs
+            const waScript = generateWAScript(pricing, gaps, optimizations);
+            const internalNotes = generateInternalNotes(pricing, gaps, optimizations);
+            const proposal = generateProposal(pricing);
+
+            // Display outputs
+            document.getElementById('waOutput').textContent = waScript;
+            document.getElementById('internalOutput').textContent = internalNotes;
+            document.getElementById('proposalOutput').textContent = proposal;
+
+            // Show success notification
+            showNotification('✅ Output berhasil digenerate! Silakan cek tab output.');
+        }
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+
+        function formatRupiah(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const text = element.textContent;
+
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification('📋 Berhasil dicopy ke clipboard!');
+            }).catch(err => {
+                alert('Gagal copy: ' + err);
+            });
+        }
+
+        function showNotification(message) {
+            // Simple notification (you can enhance this with a toast library)
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-pulse';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // ============================================
+        // START APPLICATION
+        // ============================================
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
